@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
-import { getAuth } from 'firebase/auth'; // Import getAuth
-import { initializeFirebase } from '@/firebase'; // Import initializeFirebase
+import { PDFDocument, rgb, StandardFonts, RotationTypes } from 'pdf-lib'; // Importar RotationTypes
+import { getAuth } from 'firebase/auth';
+import { initializeFirebase } from '@/firebase';
 
 export async function GET(request: NextRequest) {
   try {
-    // Initialize Firebase to ensure auth is available
     initializeFirebase();
     const auth = getAuth();
     const currentUser = auth.currentUser;
@@ -19,7 +18,6 @@ export async function GET(request: NextRequest) {
 
     const watermarkText = `${userName} - ${userEmail}`;
 
-    // Fetch the original PDF from the public directory
     const pdfPath = '/Livi Skov - Estações Espirituais.pdf';
     const pdfUrl = new URL(pdfPath, request.url).href;
     const existingPdfBytes = await fetch(pdfUrl).then(res => res.arrayBuffer());
@@ -33,19 +31,19 @@ export async function GET(request: NextRequest) {
       const fontSize = 10;
       const textWidth = font.widthOfTextAtSize(watermarkText, fontSize);
 
-      // Calculate position for the watermark (e.g., bottom right, rotated)
-      const x = width - textWidth - 20; // 20px from right edge
-      const y = 20; // 20px from bottom edge
+      const x = width - textWidth - 20;
+      const y = 20;
 
       page.drawText(watermarkText, {
         x,
         y,
         font,
         size: fontSize,
-        color: rgb(0.5, 0.5, 0.5), // Gray color
-        opacity: 0.3, // Semi-transparent
+        color: rgb(0.5, 0.5, 0.5),
+        opacity: 0.3,
         rotate: {
-          angle: -Math.PI / 8, // Rotate by -22.5 degrees
+          type: RotationTypes.Rad, // Especifica que o ângulo está em radianos
+          angle: -Math.PI / 8,
         },
       });
     }
