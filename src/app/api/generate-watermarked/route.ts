@@ -60,8 +60,6 @@ export async function POST(req: NextRequest) {
             // PDF-Lib não expõe alpha diretamente nas cores; use cor muito clara.
             color: rgb(0.7, 0.7, 0.7),
             opacity: 0.18 as any, // opcional: algumas versões aceitam; se não, será ignorado
-            xSkew: 0,
-            ySkew: 0,
           });
         }
       }

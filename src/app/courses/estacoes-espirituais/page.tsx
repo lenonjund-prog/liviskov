@@ -186,7 +186,7 @@ export default function CoursePage() {
                     <p className="text-muted-foreground mt-2">Material de Apoio Principal</p>
                     {/* Usar o novo componente DownloadPdfButton */}
                     <DownloadPdfButton 
-                      pdfFilePath={selectedLesson.content} 
+                      pdfFilePath={selectedLesson.content!} 
                       user={userForWatermark} 
                       btnText="Baixar Livro em PDF" 
                     />
