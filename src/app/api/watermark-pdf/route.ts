@@ -70,7 +70,8 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
+    // Log o erro completo para depuração
     console.error('Error generating watermarked PDF:', error);
-    return new NextResponse('Error generating PDF', { status: 500 });
+    return new NextResponse('Error generating PDF. Check server logs for details.', { status: 500 });
   }
 }
