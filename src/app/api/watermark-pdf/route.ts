@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       const { width, height } = page.getSize();
       const fontSize = 10;
       const textWidth = font.widthOfTextAtSize(watermarkText, fontSize);
-      const textHeight = font.heightAtSize(fontSize);
+      // const textHeight = font.heightAtSize(fontSize); // textHeight is not used
 
       // Calculate position for the watermark (e.g., bottom right, rotated)
       const x = width - textWidth - 20; // 20px from right edge
@@ -47,13 +47,15 @@ export async function GET(request: NextRequest) {
         opacity: 0.3, // Semi-transparent
         rotate: {
           angle: -Math.PI / 8, // Rotate by -22.5 degrees
+          x: x + textWidth / 2, // Define o centro do texto como origem da rotação
+          y: y + fontSize / 2,
         },
       });
     }
 
     const pdfBytes = await pdfDoc.save();
 
-    return new NextResponse(pdfBytes, {
+    return new NextResponse(pdfBytes as BufferSource, { // Corrigido o erro de tipo aqui
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="Livi Skov - Estacoes Espirituais (watermarked).pdf"',
