@@ -76,7 +76,7 @@ const courseData = {
         id: 'modulo-5',
         title: '🔄 Transição',
         lessons: [
-            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já não serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
+            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já no serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
         ],
     },
     {

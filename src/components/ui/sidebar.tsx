@@ -175,7 +175,7 @@ const SidebarTrigger = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement>
 >(({ className, ...props }, ref) => {
-  const { setIsOpen } = useSidebar(); // Get setIsOpen from context
+  const { setIsOpen } = useSidebar();
 
   return (
     <Button
@@ -183,7 +183,7 @@ const SidebarTrigger = React.forwardRef<
       variant="ghost"
       size="icon"
       className={cn("h-8 w-8", className)}
-      onClick={() => setIsOpen(true)} // Call setIsOpen(true) to open the dialog
+      onClick={() => setIsOpen(true)}
       {...props}
     >
       <svg
