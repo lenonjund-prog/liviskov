@@ -22,6 +22,7 @@ import { useUser } from '@/firebase';
 import { useEffect } from 'react';
 import { SiteHeader } from '@/components/header';
 import { SiteFooter } from '@/components/footer';
+import Image from 'next/image'; // Import Image component
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Por favor, insira um email válido.' }),
@@ -80,7 +81,8 @@ export default function LoginPage() {
       <SiteHeader />
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md shadow-lg">
-          <CardHeader>
+          <CardHeader className="flex flex-col items-center"> {/* Added flex and items-center for centering */}
+            <Image src="/logo.png" alt="Livi Skov Logo" width={150} height={60} className="mb-4" priority /> {/* Added logo */}
             <CardTitle className="text-center text-2xl text-primary">Acessar Plataforma</CardTitle>
             <CardDescription className="text-center">Bem-vindo(a) de volta!</CardDescription>
           </CardHeader>
