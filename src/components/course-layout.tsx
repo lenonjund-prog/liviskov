@@ -104,7 +104,7 @@ export function CourseLayout() {
   const auth = getAuth();
   const [selectedLesson, setSelectedLesson] = useState<Lesson>(courseData.modules[0].lessons[0]);
   const isMobile = useIsMobile();
-  const { isOpen, setIsOpen } = useSidebar(); // Use para o estado do dialog mobile
+  const { isOpen, setIsOpen } = useSidebar();
 
   const handleLogout = () => {
     signOut(auth).then(() => {
@@ -157,7 +157,7 @@ export function CourseLayout() {
     <div className="flex min-h-screen bg-background">
         {/* Desktop Sidebar - Sempre visível em telas não-móveis */}
         {!isMobile && (
-            <Sidebar className="fixed left-0 top-0 h-screen border-r"> {/* Sidebar fixo */}
+            <Sidebar className="fixed left-0 top-0 h-screen border-r">
                 <SidebarHeader>
                     <div className="flex items-center justify-center gap-2 p-2">
                         <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
@@ -208,10 +208,10 @@ export function CourseLayout() {
             </Sidebar>
         )}
 
-        <div className={`flex-1 ${!isMobile ? 'ml-64' : ''}`}> {/* Adiciona margem à esquerda para desktop */}
+        <div className={`flex-1 ${!isMobile ? 'ml-64' : ''}`}>
             <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
                 <div className="flex items-center gap-4">
-                    {isMobile && ( // Renderiza o Dialog e o DialogTrigger apenas em mobile
+                    {isMobile && (
                         <Dialog open={isOpen} onOpenChange={setIsOpen}>
                             <DialogTrigger asChild>
                                 <SidebarTrigger className="md:hidden"/>
@@ -221,7 +221,7 @@ export function CourseLayout() {
                                     data-[state=open]:animate-in data-[state=closed]:animate-out
                                     data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
                                     data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left
-                                    sm:max-w-sm" // Classes customizadas para o comportamento de drawer lateral
+                                    sm:max-w-sm"
                             >
                                 <DialogHeader>
                                     <DialogTitle className="sr-only">Navegação do Curso</DialogTitle>
@@ -229,7 +229,7 @@ export function CourseLayout() {
                                         Menu de navegação para o conteúdo do curso.
                                     </DialogDescription>
                                 </DialogHeader>
-                                <Sidebar isMobileView={true}> {/* Passa a prop isMobileView */}
+                                <Sidebar isMobileView={true}>
                                     <SidebarHeader>
                                         <div className="flex items-center justify-center gap-2 p-2">
                                             <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
@@ -258,25 +258,25 @@ export function CourseLayout() {
                                                                 </li>
                                                             ))}
                                                         </ul>
-                                                    </SidebarContent>
-                                                    <SidebarFooter>
-                                                        <div className="flex flex-col gap-2 p-2">
-                                                            <Button variant="ghost" className="justify-start gap-2" asChild>
-                                                                <Link href="/courses">
-                                                                    <Home className="h-4 w-4" />
-                                                                    <span>Área de Membros</span>
-                                                                </Link>
-                                                            </Button>
-                                                            <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
-                                                                <LogOut className="h-4 w-4" />
-                                                                <span>Sair</span>
-                                                            </Button>
-                                                        </div>
-                                                    </SidebarFooter>
+                                                    </AccordionContent>
                                                 </AccordionItem>
                                             ))}
                                         </Accordion>
                                     </SidebarContent>
+                                    <SidebarFooter>
+                                        <div className="flex flex-col gap-2 p-2">
+                                            <Button variant="ghost" className="justify-start gap-2" asChild>
+                                                <Link href="/courses">
+                                                    <Home className="h-4 w-4" />
+                                                    <span>Área de Membros</span>
+                                                </Link>
+                                            </Button>
+                                            <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
+                                                <LogOut className="h-4 w-4" />
+                                                <span>Sair</span>
+                                            </Button>
+                                        </div>
+                                    </SidebarFooter>
                                 </Sidebar>
                             </DialogContent>
                         </Dialog>
