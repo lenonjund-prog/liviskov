@@ -36,7 +36,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getAuth, signOut } from 'firebase/auth';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'; // Importar DialogTrigger
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 
 // Mock data for courses (moved from page.tsx)
 const courseData = {
@@ -76,7 +76,7 @@ const courseData = {
         id: 'modulo-5',
         title: '🔄 Transição',
         lessons: [
-            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já no serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
+            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já não serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
         ],
     },
     {
@@ -99,12 +99,12 @@ const courseData = {
 type Lesson = (typeof courseData.modules)[0]['lessons'][0] & { videoId?: string; subtitle?: string; };
 
 export function CourseLayout() {
-  const { user } = useUser(); // user is guaranteed to exist here due to parent checks
+  const { user } = useUser();
   const router = useRouter();
   const auth = getAuth();
   const [selectedLesson, setSelectedLesson] = useState<Lesson>(courseData.modules[0].lessons[0]);
   const isMobile = useIsMobile();
-  const { isOpen, setIsOpen } = useSidebar(); // Now safely within SidebarProvider's children
+  const { isOpen, setIsOpen } = useSidebar(); // Use para o estado do dialog mobile
 
   const handleLogout = () => {
     signOut(auth).then(() => {
@@ -155,9 +155,9 @@ export function CourseLayout() {
 
   return (
     <div className="flex min-h-screen bg-background">
-        {/* Desktop Sidebar - Renderizado apenas em telas não-móveis */}
+        {/* Desktop Sidebar - Sempre visível em telas não-móveis */}
         {!isMobile && (
-            <Sidebar className="border-r">
+            <Sidebar className="fixed left-0 top-0 h-screen border-r"> {/* Sidebar fixo */}
                 <SidebarHeader>
                     <div className="flex items-center justify-center gap-2 p-2">
                         <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
@@ -208,7 +208,7 @@ export function CourseLayout() {
             </Sidebar>
         )}
 
-        <div className="flex-1">
+        <div className={`flex-1 ${!isMobile ? 'ml-64' : ''}`}> {/* Adiciona margem à esquerda para desktop */}
             <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
                 <div className="flex items-center gap-4">
                     {isMobile && ( // Renderiza o Dialog e o DialogTrigger apenas em mobile
@@ -216,14 +216,20 @@ export function CourseLayout() {
                             <DialogTrigger asChild>
                                 <SidebarTrigger className="md:hidden"/>
                             </DialogTrigger>
-                            <DialogContent className="w-64 p-0">
+                            <DialogContent
+                                className="fixed inset-y-0 left-0 h-full w-64 p-0 bg-sidebar text-sidebar-foreground border-r
+                                    data-[state=open]:animate-in data-[state=closed]:animate-out
+                                    data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
+                                    data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left
+                                    sm:max-w-sm" // Classes customizadas para o comportamento de drawer lateral
+                            >
                                 <DialogHeader>
                                     <DialogTitle className="sr-only">Navegação do Curso</DialogTitle>
                                     <DialogDescription className="sr-only">
                                         Menu de navegação para o conteúdo do curso.
                                     </DialogDescription>
                                 </DialogHeader>
-                                <Sidebar isMobileView={true}>
+                                <Sidebar isMobileView={true}> {/* Passa a prop isMobileView */}
                                     <SidebarHeader>
                                         <div className="flex items-center justify-center gap-2 p-2">
                                             <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
@@ -252,25 +258,25 @@ export function CourseLayout() {
                                                                 </li>
                                                             ))}
                                                         </ul>
-                                                    </AccordionContent>
+                                                    </SidebarContent>
+                                                    <SidebarFooter>
+                                                        <div className="flex flex-col gap-2 p-2">
+                                                            <Button variant="ghost" className="justify-start gap-2" asChild>
+                                                                <Link href="/courses">
+                                                                    <Home className="h-4 w-4" />
+                                                                    <span>Área de Membros</span>
+                                                                </Link>
+                                                            </Button>
+                                                            <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
+                                                                <LogOut className="h-4 w-4" />
+                                                                <span>Sair</span>
+                                                            </Button>
+                                                        </div>
+                                                    </SidebarFooter>
                                                 </AccordionItem>
                                             ))}
                                         </Accordion>
                                     </SidebarContent>
-                                    <SidebarFooter>
-                                        <div className="flex flex-col gap-2 p-2">
-                                            <Button variant="ghost" className="justify-start gap-2" asChild>
-                                                <Link href="/courses">
-                                                    <Home className="h-4 w-4" />
-                                                    <span>Área de Membros</span>
-                                                </Link>
-                                            </Button>
-                                            <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
-                                                <LogOut className="h-4 w-4" />
-                                                <span>Sair</span>
-                                            </Button>
-                                        </div>
-                                    </SidebarFooter>
                                 </Sidebar>
                             </DialogContent>
                         </Dialog>

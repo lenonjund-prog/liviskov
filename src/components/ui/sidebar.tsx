@@ -5,25 +5,12 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useIsMobile } from "@/hooks/use-mobile";
 
-// Context for Sidebar state
+// Context for Sidebar state (primarily for mobile drawer open/close)
 interface SidebarContextType {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  isCollapsible: boolean;
-  setIsCollapsible: (isCollapsible: boolean) => void;
-  isCollapsed: boolean;
-  setIsCollapsed: (isCollapsed: (prev: boolean) => boolean) => void; // Updated type for setIsCollapsed
 }
 
 const SidebarContext = React.createContext<SidebarContextType | undefined>(
@@ -40,37 +27,17 @@ export function useSidebar() {
 
 interface SidebarProviderProps {
   children: React.ReactNode;
-  collapsible?: "icon" | "full"; // Movido para o Provider
 }
 
-export function SidebarProvider({ children, collapsible = undefined }: SidebarProviderProps) {
+export function SidebarProvider({ children }: SidebarProviderProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [isCollapsible, setIsCollapsible] = React.useState(false);
-  const [isCollapsed, setIsCollapsed] = React.useState(false);
-
-  React.useEffect(() => {
-    if (collapsible === "icon") {
-      setIsCollapsible(true);
-      setIsCollapsed(true);
-    } else if (collapsible === "full") {
-      setIsCollapsible(true);
-      setIsCollapsed(false);
-    } else {
-      setIsCollapsible(false);
-      setIsCollapsed(false);
-    }
-  }, [collapsible, setIsCollapsible, setIsCollapsed]);
 
   const value = React.useMemo(
     () => ({
       isOpen,
       setIsOpen,
-      isCollapsible,
-      setIsCollapsible,
-      isCollapsed,
-      setIsCollapsed,
     }),
-    [isOpen, setIsOpen, isCollapsible, setIsCollapsible, isCollapsed, setIsCollapsed]
+    [isOpen, setIsOpen]
   );
 
   return (
@@ -86,14 +53,9 @@ const sidebarVariants = cva(
       variant: {
         default: "bg-sidebar text-sidebar-foreground",
       },
-      collapsed: { // Renomeado de 'collapsible' para 'collapsed'
-        true: "w-16",
-        false: "w-64",
-      },
     },
     defaultVariants: {
       variant: "default",
-      collapsed: false,
     },
   }
 );
@@ -102,23 +64,22 @@ export interface SidebarProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof sidebarVariants> {
   asChild?: boolean;
-  isMobileView?: boolean; // Nova prop para indicar se está em visualização móvel
+  isMobileView?: boolean; // Prop para indicar se está em visualização móvel
 }
 
 const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
   (
-    { className, variant, asChild = false, isMobileView = false, ...props }, // Removido 'collapsible'
+    { className, variant, asChild = false, isMobileView = false, ...props },
     ref
   ) => {
     const Comp = asChild ? Slot : "div";
-    const { isCollapsed } = useSidebar(); // Consome 'isCollapsed' do contexto
 
     return (
       <Comp
         ref={ref}
         className={cn(
-          sidebarVariants({ variant, collapsed: isCollapsed && !isMobileView }), // 'collapsed' é aplicado se não for mobile
-          isMobileView ? "w-64" : "", // Força largura total para mobile
+          sidebarVariants({ variant }),
+          isMobileView ? "w-64" : "w-64", // Sidebar de desktop é sempre w-64, o conteúdo do dialog mobile também será w-64
           className
         )}
         {...props}
