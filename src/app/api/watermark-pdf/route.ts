@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PDFDocument, rgb, StandardFonts, RotationTypes } from 'pdf-lib'; // Importar RotationTypes
+import { PDFDocument, rgb, StandardFonts, RotationTypes } from 'pdf-lib';
 import { getAuth } from 'firebase/auth';
 import { initializeFirebase } from '@/firebase';
 
@@ -18,9 +18,22 @@ export async function GET(request: NextRequest) {
 
     const watermarkText = `${userName} - ${userEmail}`;
 
-    const pdfPath = '/Livi Skov - Estações Espirituais.pdf';
-    const pdfUrl = new URL(pdfPath, request.url).href;
-    const existingPdfBytes = await fetch(pdfUrl).then(res => res.arrayBuffer());
+    const pdfFileName = 'Livi Skov - Estações Espirituais.pdf';
+    const pdfPath = `/${pdfFileName}`; // Caminho relativo à pasta public
+    const pdfUrl = new URL(pdfPath, request.url).href; // Constrói a URL completa
+
+    let existingPdfBytes: ArrayBuffer;
+    try {
+      const response = await fetch(pdfUrl);
+      if (!response.ok) {
+        console.error(`Failed to fetch PDF from ${pdfUrl}: ${response.status} ${response.statusText}`);
+        return new NextResponse(`Failed to load PDF: ${response.statusText}. Please ensure '${pdfFileName}' is in the 'public' directory.`, { status: response.status });
+      }
+      existingPdfBytes = await response.arrayBuffer();
+    } catch (fetchError) {
+      console.error('Error fetching PDF:', fetchError);
+      return new NextResponse('Error fetching PDF from server. Check server logs for details.', { status: 500 });
+    }
 
     const pdfDoc = await PDFDocument.load(existingPdfBytes);
     const pages = pdfDoc.getPages();
@@ -42,7 +55,7 @@ export async function GET(request: NextRequest) {
         color: rgb(0.5, 0.5, 0.5),
         opacity: 0.3,
         rotate: {
-          type: RotationTypes.Radians, // Corrigido para RotationTypes.Radians
+          type: RotationTypes.Radians,
           angle: -Math.PI / 8,
         },
       });
@@ -53,7 +66,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(pdfBytes as BufferSource, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': 'attachment; filename="Livi Skov - Estacoes Espirituais (watermarked).pdf"',
+        'Content-Disposition': `attachment; filename="${pdfFileName.replace('.pdf', '')} (watermarked).pdf"`,
       },
     });
   } catch (error) {
