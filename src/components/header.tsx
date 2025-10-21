@@ -27,7 +27,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+      className={`w-full transition-all duration-300 ${
         isScrolled ? 'border-b border-border/50 bg-background/80 backdrop-blur-sm' : 'bg-transparent'
       }`}
     >
