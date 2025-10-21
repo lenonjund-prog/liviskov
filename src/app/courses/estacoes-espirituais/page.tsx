@@ -232,7 +232,7 @@ export default function CoursePage() {
                     <span className="text-sm text-muted-foreground hidden md:inline">
                         {user.displayName}
                     </span>
-                    <Image src={user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`} alt="Avatar do usuário" width={40} height={40} className="rounded-full" data-ai-hint="user avatar"/>
+                    {/* Removido o componente Image para a foto do usuário */}
                 </div>
             </header>
             <main className="p-4 md:p-6 lg:p-8">
