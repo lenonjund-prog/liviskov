@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser } from '@/firebase';
@@ -46,7 +45,7 @@ export default function CoursesPage() {
       <main className="flex-1">
         <section className="relative h-[40vh] min-h-[300px] w-full bg-secondary text-foreground">
           <Image
-            src="https://picsum.photos/seed/learning/1800/600"
+            src="/fundo.jpg" // Updated to use the new image
             alt="Ambiente de aprendizado inspirador"
             fill
             className="object-cover"
