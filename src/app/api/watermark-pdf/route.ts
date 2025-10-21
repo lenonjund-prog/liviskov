@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
         color: rgb(0.5, 0.5, 0.5),
         opacity: 0.3,
         rotate: {
-          type: RotationTypes.Rad, // Especifica que o ângulo está em radianos
+          type: RotationTypes.Radians, // Corrigido para RotationTypes.Radians
           angle: -Math.PI / 8,
         },
       });
