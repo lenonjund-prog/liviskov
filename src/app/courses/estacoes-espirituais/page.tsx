@@ -49,7 +49,7 @@ const courseData = {
       lessons: [
         { id: 'intro-1', title: 'Boas-vindas', type: 'video', videoId: 'Dc4EBMJXQgg', completed: true, subtitle: 'Boas-vindas ao Curso!', description: 'Bem-vinda ao curso Estações Espirituais! 🌿\n\nNeste módulo introdutório, você entenderá como as diferentes fases da vida refletem as estações do ano e como Deus trabalha em cada uma delas. Vou compartilhar minha jornada e como fui moldada por cada estação. Prepare-se para uma experiência de aprendizado e transformação. 🚀✨' },
         { id: 'intro-2', title: 'O que são as Estações Espirituais?', type: 'video', videoId: 'Dc4EBMJXQgg', completed: true, subtitle: 'Entendendo o Conceito', description: 'Este curso é uma jornada espiritual através das estações da minha vida. Assim como a natureza passa por mudanças, nossa caminhada com Deus também é marcada por períodos de crescimento, renúncia, desafios e renovações.\n\n🔍 O que você vai aprender?\n\n✔️ Como reconhecer a estação espiritual que está vivendo.\n✔️ Como abraçar cada fase com confiança.\n✔️ Como permitir que Deus fortaleça seu coração.\n\nQue esta caminhada traga clareza, esperança e transformação para sua vida! 🙏' },
-        { id: 'intro-3', title: 'Livro Estações Espirituais', type: 'resource', content: '/Livi Skov - Estações Espirituais.pdf', completed: false, subtitle: 'Sobre o Livro de Apoio', description: 'Acesse e baixe o material de apoio principal do curso. Este livro é a base da nossa jornada, aprofundando os temas abordados nas aulas e oferecendo exercícios práticos para cada estação.' },
+        { id: 'intro-3', title: 'Livro Estações Espirituais', type: 'resource', content: '/api/watermark-pdf', completed: false, subtitle: 'Sobre o Livro de Apoio', description: 'Acesse e baixe o material de apoio principal do curso. Este livro é a base da nossa jornada, aprofundando os temas abordados nas aulas e oferecendo exercícios práticos para cada estação.' },
       ],
     },
     {
@@ -77,7 +77,7 @@ const courseData = {
         id: 'modulo-5',
         title: '🔄 Transição',
         lessons: [
-            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já no serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
+            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já não serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
         ],
     },
     {
