@@ -25,7 +25,7 @@ export default function CoursePage() {
   }
 
   return (
-    <SidebarProvider collapsible="icon">
+    <SidebarProvider> {/* Removido collapsible="icon" */}
       <CourseLayout />
     </SidebarProvider>
   );
