@@ -39,6 +39,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAuth, signOut } from 'firebase/auth';
+import { collection, doc } from 'firebase/firestore'; // Importar collection e doc
 import DownloadPdfButton from '@/components/DownloadPdfButton'; // Importar o novo componente
 
 const courseData = {
@@ -117,7 +118,7 @@ export default function CoursePage() {
 
   // Memoizar a referência do documento do usuário no Firestore
   const userDocRef = useMemoFirebase(() => 
-    user ? firestore.collection('users').doc(user.uid) : null, 
+    user ? doc(collection(firestore, 'users'), user.uid) : null, 
     [user, firestore]
   );
 
