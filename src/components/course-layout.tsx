@@ -216,7 +216,7 @@ export function CourseLayout() {
                             <DialogTrigger asChild>
                                 <SidebarTrigger className="md:hidden"/>
                             </DialogTrigger>
-                            <DialogContent side="left" className="w-64 p-0">
+                            <DialogContent className="w-64 p-0">
                                 <DialogHeader>
                                     <DialogTitle className="sr-only">Navegação do Curso</DialogTitle>
                                     <DialogDescription className="sr-only">
@@ -281,7 +281,7 @@ export function CourseLayout() {
                 </div>
                 <div className="flex items-center gap-4">
                     <span className="text-sm text-muted-foreground hidden md:inline">
-                        {user.displayName}
+                        {user?.displayName}
                     </span>
                 </div>
             </header>

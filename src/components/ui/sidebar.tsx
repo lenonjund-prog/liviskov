@@ -43,7 +43,7 @@ interface SidebarProviderProps {
   collapsible?: "icon" | "full"; // Movido para o Provider
 }
 
-export function SidebarProvider({ children, collapsible = false }: SidebarProviderProps) {
+export function SidebarProvider({ children, collapsible = undefined }: SidebarProviderProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isCollapsible, setIsCollapsible] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
@@ -246,10 +246,13 @@ const SidebarMenuItem = React.forwardRef<
 ));
 SidebarMenuItem.displayName = "SidebarMenuItem";
 
+interface SidebarMenuButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof sidebarMenuButtonVariants> {
+  asChild?: boolean;
+}
+
 const SidebarMenuButton = React.forwardRef<
   HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> &
-    VariantProps<typeof sidebarMenuButtonVariants>
+  SidebarMenuButtonProps
 >(({ className, variant, size, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
   return (
@@ -302,10 +305,13 @@ const SidebarMenuSubItem = React.forwardRef<
 ));
 SidebarMenuSubItem.displayName = "SidebarMenuSubItem";
 
+interface SidebarMenuSubButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof sidebarMenuButtonVariants> {
+  asChild?: boolean;
+}
+
 const SidebarMenuSubButton = React.forwardRef<
   HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> &
-    VariantProps<typeof sidebarMenuButtonVariants>
+  SidebarMenuSubButtonProps
 >(({ className, variant, size, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
   return (
