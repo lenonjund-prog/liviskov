@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button"; // Importação adicionada
 import { useIsMobile } from "@/hooks/use-mobile";
 
 // Context for Sidebar state
