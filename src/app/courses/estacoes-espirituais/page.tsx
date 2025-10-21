@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -58,7 +56,7 @@ const courseData = {
         id: 'modulo-1',
         title: '🍂 Outono',
         lessons: [
-            { id: 'outono-1', title: 'Aula 1: Outono', type: 'video', videoId: 'QEx5SiEROtg', completed: false, subtitle: '🍂 Outono – O Tempo de Soltar e Confiar', description: 'O outono é um tempo de transição e desapego. Algumas coisas que carregamos já não fazem sentido e precisamos confiar em Deus para deixá-las ir.\n\n💡 Reflexões para este módulo:\n\n🔸 O que Deus está me pedindo para abrir mão?\n🔸 Como posso confiar mais nele neste tempo?\n🔸 Quais mudanças preciso aceitar para crescer?\n\nO outono nos ensina que, para viver o novo, é preciso soltar o velho. Confie no processo! 🍁' },
+            { id: 'outono-1', title: 'Aula 1: Outono', type: 'video', videoId: 'QEx5SiEROtg', completed: false, subtitle: '🍂 Outono – O Tempo de Soltar e Confiar', description: 'O outono é um tempo de transição e desapego. Algumas coisas que carregamos já no fazem sentido e precisamos confiar em Deus para deixá-las ir.\n\n💡 Reflexões para este módulo:\n\n🔸 O que Deus está me pedindo para abrir mão?\n🔸 Como posso confiar mais nele neste tempo?\n🔸 Quais mudanças preciso aceitar para crescer?\n\nO outono nos ensina que, para viver o novo, é preciso soltar o velho. Confie no processo! 🍁' },
         ],
     },
     {
@@ -175,7 +173,7 @@ export default function CoursePage() {
         <Sidebar collapsible="icon" className="border-r">
           <SidebarHeader>
              <div className="flex items-center justify-center gap-2 p-2">
-                <Image src="https://picsum.photos/seed/logo/40/40" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
+                <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
                 <span className="text-lg font-bold text-foreground">Estações Espirituais</span>
              </div>
           </SidebarHeader>

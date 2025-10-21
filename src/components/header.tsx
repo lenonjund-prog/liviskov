@@ -3,9 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Leaf, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { getAuth, signOut } from 'firebase/auth';
+import Image from 'next/image'; // Import Image component
 
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = React.useState(false);
@@ -32,10 +33,7 @@ export function SiteHeader() {
     >
       <div className="container flex h-20 items-center">
         <Link href="/" className="flex items-center gap-2">
-          <Leaf className="h-6 w-6 text-primary" />
-          <span className="text-xl font-bold text-foreground">
-            Livi Skov
-          </span>
+          <Image src="/logo.png" alt="Livi Skov Logo" width={100} height={40} className="h-10 w-auto" priority />
         </Link>
         <nav className="ml-auto hidden items-center gap-6 md:flex">
           {!isUserLoading && user ? (
