@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import {
   Sidebar,
@@ -39,6 +39,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAuth, signOut } from 'firebase/auth';
+import DownloadPdfButton from '@/components/DownloadPdfButton'; // Importar o novo componente
 
 const courseData = {
   title: 'Curso Estações Espirituais',
@@ -77,7 +78,7 @@ const courseData = {
         id: 'modulo-5',
         title: '🔄 Transição',
         lessons: [
-            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já no serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
+            { id: 'trans-1', title: 'Aula 4: Transição', type: 'video', videoId: '5rt6pkMFD2E', completed: false, subtitle: '🔄 Transição – Abraçando Mudanças e Novos Começos', description: 'A transição pode ser desafiadora, pois o antigo já não serve mais, mas o novo ainda não chegou completamente. É o momento de confiar que Deus está no controle e nos guiará para a próxima fase.\n\n🌟 Como lidar com a transição?\n\n✨ Mantenha a calma e confie em Deus.\n✨ Não tenha medo do novo.\n✨ Use esse tempo para se fortalecer.\n\nA transição pode parecer incerta, mas Deus já preparou o caminho para você! 💖' },
         ],
     },
     {
@@ -99,11 +100,29 @@ const courseData = {
 
 type Lesson = (typeof courseData.modules)[0]['lessons'][0] & { videoId?: string; subtitle?: string; };
 
+// Definir o tipo para o documento do usuário no Firestore
+interface FirestoreUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
 export default function CoursePage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const auth = getAuth();
+  const firestore = useFirestore();
   const [selectedLesson, setSelectedLesson] = useState<Lesson>(courseData.modules[0].lessons[0]);
+
+  // Memoizar a referência do documento do usuário no Firestore
+  const userDocRef = useMemoFirebase(() => 
+    user ? firestore.collection('users').doc(user.uid) : null, 
+    [user, firestore]
+  );
+
+  // Buscar os dados do usuário no Firestore
+  const { data: firestoreUser, isLoading: isFirestoreUserLoading } = useDoc<FirestoreUser>(userDocRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -111,7 +130,7 @@ export default function CoursePage() {
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || !user || isFirestoreUserLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <p>Carregando...</p>
@@ -145,6 +164,16 @@ export default function CoursePage() {
           </div>
         );
       case 'resource':
+        // Preparar os dados do usuário para a marca d'água
+        const userForWatermark = {
+          userId: user.uid,
+          name: firestoreUser?.firstName && firestoreUser?.lastName 
+                ? `${firestoreUser.firstName} ${firestoreUser.lastName}` 
+                : user.displayName || 'Aluno(a)',
+          email: user.email || firestoreUser?.email || undefined,
+          // cpf: '12345678901', // Adicione o CPF se disponível e necessário
+        };
+
         return (
           <Card className="bg-card overflow-hidden">
              <CardContent className="p-6 flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left">
@@ -154,9 +183,12 @@ export default function CoursePage() {
                 <div className="flex flex-col items-center md:items-start">
                     <h3 className="text-2xl font-bold text-foreground">{selectedLesson.title}</h3>
                     <p className="text-muted-foreground mt-2">Material de Apoio Principal</p>
-                    <Button asChild size="lg" className="mt-4">
-                        <a href={selectedLesson.content} target="_blank" rel="noopener noreferrer">Baixar Livro em PDF</a>
-                    </Button>
+                    {/* Usar o novo componente DownloadPdfButton */}
+                    <DownloadPdfButton 
+                      pdfFilePath={selectedLesson.content} 
+                      user={userForWatermark} 
+                      btnText="Baixar Livro em PDF" 
+                    />
                 </div>
              </CardContent>
           </Card>
