@@ -16,7 +16,7 @@ const courses = [
     id: 'estacoes-espirituais',
     title: 'Curso Estações Espirituais',
     description: 'Aprenda a reconhecer e a viver plenamente cada estação da sua vida com Deus.',
-    imageUrl: 'https://picsum.photos/seed/course1/800/450',
+    imageUrl: '/logo curso.jpg', // Updated to use the new image
     imageHint: 'spiritual journey',
   }
 ];
@@ -41,7 +41,7 @@ export default function CoursesPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader /> {/* Moved SiteHeader back to the top level */}
+      <SiteHeader />
       <main className="flex-1">
         <section className="relative h-[40vh] min-h-[300px] w-full bg-secondary text-foreground">
           <Image
@@ -53,7 +53,7 @@ export default function CoursesPage() {
             data-ai-hint="learning environment"
           />
           <div className="absolute inset-0 bg-background/60" />
-          <div className="container relative z-10 flex h-full flex-col items-center justify-center text-center pt-20"> {/* Added pt-20 to push content below header */}
+          <div className="container relative z-10 flex h-full flex-col items-center justify-center text-center pt-20">
             <h1 className="text-4xl font-bold text-primary md:text-5xl">
               Área de Membros
             </h1>
