@@ -41,20 +41,19 @@ export default function CoursesPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* SiteHeader is now rendered inside the hero section */}
+      <SiteHeader /> {/* Moved SiteHeader back to the top level */}
       <main className="flex-1">
-        <section className="relative h-[50vh] min-h-[300px] w-full bg-secondary text-foreground">
-          <SiteHeader className="absolute inset-x-0 top-0 z-50" /> {/* Position header absolutely */}
+        <section className="relative h-[40vh] min-h-[300px] w-full bg-secondary text-foreground">
           <Image
             src="/fundo.jpg"
             alt="Ambiente de aprendizado inspirador"
             fill
-            className="object-cover z-0"
+            className="object-cover"
             priority
             data-ai-hint="learning environment"
           />
-          <div className="absolute inset-0 bg-background/60 z-10" />
-          <div className="container relative z-20 flex h-full flex-col items-center justify-center text-center pt-20"> {/* Added pt-20 to push content below header */}
+          <div className="absolute inset-0 bg-background/60" />
+          <div className="container relative z-10 flex h-full flex-col items-center justify-center text-center pt-20"> {/* Added pt-20 to push content below header */}
             <h1 className="text-4xl font-bold text-primary md:text-5xl">
               Área de Membros
             </h1>
