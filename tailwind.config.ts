@@ -64,9 +64,10 @@ export default {
       container: {
         center: true,
         padding: "1rem",
-        screens: {
-          "2xl": "1280px",
-        },
+        // Removido o limite de largura para 2xl para que o container ocupe a tela toda
+        // screens: {
+        //   "2xl": "1280px",
+        // },
       },
       borderRadius: {
         lg: 'var(--radius)',
