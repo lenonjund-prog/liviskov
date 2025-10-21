@@ -149,7 +149,7 @@ export default function CoursePage() {
           <Card className="bg-card overflow-hidden">
              <CardContent className="p-6 flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left">
                 <div className="w-48 flex-shrink-0">
-                  <Image src="https://storage.googleapis.com/aifire.co/images/AEprB85_t-SjB785G2fA8_J9T-Q1.jpeg" alt="Capa do Livro Estações Espirituais" width={300} height={450} className="rounded-lg shadow-lg" data-ai-hint="book cover" />
+                  <Image src="/capa_livro.jpg" alt="Capa do Livro Estações Espirituais" width={300} height={450} className="rounded-lg shadow-lg" data-ai-hint="book cover" />
                 </div>
                 <div className="flex flex-col items-center md:items-start">
                     <h3 className="text-2xl font-bold text-foreground">{selectedLesson.title}</h3>
