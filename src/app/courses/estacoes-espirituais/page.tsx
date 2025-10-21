@@ -14,11 +14,11 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton,
   SidebarTrigger,
-  SidebarInset,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarProvider,
   SidebarFooter,
+  useSidebar, // Importar useSidebar para acessar o estado do contexto
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,6 +39,8 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAuth, signOut } from 'firebase/auth';
+import { useIsMobile } from '@/hooks/use-mobile'; // Importar useIsMobile
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'; // Importar componentes Dialog
 
 const courseData = {
   title: 'Curso Estações Espirituais',
@@ -104,6 +106,7 @@ export default function CoursePage() {
   const router = useRouter();
   const auth = getAuth();
   const [selectedLesson, setSelectedLesson] = useState<Lesson>(courseData.modules[0].lessons[0]);
+  const isMobile = useIsMobile(); // Usar o hook para detectar mobile
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -168,62 +171,124 @@ export default function CoursePage() {
 
 
   return (
-    <SidebarProvider>
+    <SidebarProvider collapsible="icon"> {/* Passa a prop collapsible para o Provider */}
         <div className="flex min-h-screen bg-background">
-        <Sidebar collapsible="icon" className="border-r">
-          <SidebarHeader>
-             <div className="flex items-center justify-center gap-2 p-2">
-                <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
-                <span className="text-lg font-bold text-foreground">Estações Espirituais</span>
-             </div>
-          </SidebarHeader>
-          <SidebarContent className="p-0">
-            <Accordion type="multiple" defaultValue={['modulo-0']} className="w-full">
-                {courseData.modules.map((module) => (
-                    <AccordionItem value={module.id} key={module.id} className="border-none">
-                        <AccordionTrigger className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:no-underline">
-                           {module.title}
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-0 pl-3">
-                            <ul className="flex flex-col gap-1 py-2 border-l border-border ml-3">
-                                {module.lessons.map(lesson => (
-                                    <li key={lesson.id} className="px-2">
-                                        <button
-                                            onClick={() => setSelectedLesson(lesson)}
-                                            className={`w-full text-left text-sm p-2 rounded-md flex items-center gap-3 transition-colors ${selectedLesson.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-sidebar-accent'}`}
-                                        >
-                                            {lesson.type === 'video' ? <PlayCircle className="h-4 w-4 flex-shrink-0"/> : <FileText className="h-4 w-4 flex-shrink-0" />}
-                                            <span className="flex-1 truncate">{lesson.title}</span>
-                                            {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500" />}
-                                        </button>
-                                    </li>
+        {isMobile ? (
+            <Dialog open={useSidebar().isOpen} onOpenChange={useSidebar().setIsOpen}>
+                <DialogContent side="left" className="w-64 p-0">
+                    <DialogHeader>
+                        <DialogTitle className="sr-only">Navegação do Curso</DialogTitle>
+                        <DialogDescription className="sr-only">
+                            Menu de navegação para o conteúdo do curso.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Sidebar isMobileView={true}> {/* Sidebar para mobile, com prop isMobileView */}
+                        <SidebarHeader>
+                            <div className="flex items-center justify-center gap-2 p-2">
+                                <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
+                                <span className="text-lg font-bold text-foreground">Estações Espirituais</span>
+                            </div>
+                        </SidebarHeader>
+                        <SidebarContent className="p-0">
+                            <Accordion type="multiple" defaultValue={['modulo-0']} className="w-full">
+                                {courseData.modules.map((module) => (
+                                    <AccordionItem value={module.id} key={module.id} className="border-none">
+                                        <AccordionTrigger className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:no-underline">
+                                           {module.title}
+                                        </AccordionTrigger>
+                                        <AccordionContent className="pb-0 pl-3">
+                                            <ul className="flex flex-col gap-1 py-2 border-l border-border ml-3">
+                                                {module.lessons.map(lesson => (
+                                                    <li key={lesson.id} className="px-2">
+                                                        <button
+                                                            onClick={() => setSelectedLesson(lesson)}
+                                                            className={`w-full text-left text-sm p-2 rounded-md flex items-center gap-3 transition-colors ${selectedLesson.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-sidebar-accent'}`}
+                                                        >
+                                                            {lesson.type === 'video' ? <PlayCircle className="h-4 w-4 flex-shrink-0"/> : <FileText className="h-4 w-4 flex-shrink-0" />}
+                                                            <span className="flex-1 truncate">{lesson.title}</span>
+                                                            {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500" />}
+                                                        </button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </AccordionContent>
+                                    </AccordionItem>
                                 ))}
-                            </ul>
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-            </Accordion>
-          </SidebarContent>
-           <SidebarFooter>
-            <div className="flex flex-col gap-2 p-2">
-                <Button variant="ghost" className="justify-start gap-2" asChild>
-                    <Link href="/courses">
-                        <Home className="h-4 w-4" />
-                        <span>Área de Membros</span>
-                    </Link>
-                </Button>
-                <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
-                    <LogOut className="h-4 w-4" />
-                    <span>Sair</span>
-                </Button>
-            </div>
-        </SidebarFooter>
-        </Sidebar>
+                            </Accordion>
+                        </SidebarContent>
+                        <SidebarFooter>
+                            <div className="flex flex-col gap-2 p-2">
+                                <Button variant="ghost" className="justify-start gap-2" asChild>
+                                    <Link href="/courses">
+                                        <Home className="h-4 w-4" />
+                                        <span>Área de Membros</span>
+                                    </Link>
+                                </Button>
+                                <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
+                                    <LogOut className="h-4 w-4" />
+                                    <span>Sair</span>
+                                </Button>
+                            </div>
+                        </SidebarFooter>
+                    </Sidebar>
+                </DialogContent>
+            </Dialog>
+        ) : (
+            <Sidebar className="border-r"> {/* Sidebar para desktop */}
+                <SidebarHeader>
+                    <div className="flex items-center justify-center gap-2 p-2">
+                        <Image src="/logo.png" alt="Logo Livi Skov" width={40} height={40} className="rounded-full" data-ai-hint="logo"/>
+                        <span className="text-lg font-bold text-foreground">Estações Espirituais</span>
+                    </div>
+                </SidebarHeader>
+                <SidebarContent className="p-0">
+                    <Accordion type="multiple" defaultValue={['modulo-0']} className="w-full">
+                        {courseData.modules.map((module) => (
+                            <AccordionItem value={module.id} key={module.id} className="border-none">
+                                <AccordionTrigger className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:no-underline">
+                                   {module.title}
+                                </AccordionTrigger>
+                                <AccordionContent className="pb-0 pl-3">
+                                    <ul className="flex flex-col gap-1 py-2 border-l border-border ml-3">
+                                        {module.lessons.map(lesson => (
+                                            <li key={lesson.id} className="px-2">
+                                                <button
+                                                    onClick={() => setSelectedLesson(lesson)}
+                                                    className={`w-full text-left text-sm p-2 rounded-md flex items-center gap-3 transition-colors ${selectedLesson.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-sidebar-accent'}`}
+                                                >
+                                                    {lesson.type === 'video' ? <PlayCircle className="h-4 w-4 flex-shrink-0"/> : <FileText className="h-4 w-4 flex-shrink-0" />}
+                                                    <span className="flex-1 truncate">{lesson.title}</span>
+                                                    {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500" />}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                </SidebarContent>
+                <SidebarFooter>
+                    <div className="flex flex-col gap-2 p-2">
+                        <Button variant="ghost" className="justify-start gap-2" asChild>
+                            <Link href="/courses">
+                                <Home className="h-4 w-4" />
+                                <span>Área de Membros</span>
+                            </Link>
+                        </Button>
+                        <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
+                            <LogOut className="h-4 w-4" />
+                            <span>Sair</span>
+                        </Button>
+                    </div>
+                </SidebarFooter>
+            </Sidebar>
+        )}
 
         <div className="flex-1">
             <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
                 <div className="flex items-center gap-4">
-                    <SidebarTrigger className="md:hidden"/>
+                    {isMobile && <SidebarTrigger className="md:hidden"/>} {/* Renderiza o trigger apenas em mobile */}
                     <h1 className="text-xl font-bold text-primary">
                         {selectedLesson ? selectedLesson.title : courseData.title}
                     </h1>

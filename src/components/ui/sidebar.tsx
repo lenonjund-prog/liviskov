@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button"; // Importação adicionada
+import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 // Context for Sidebar state
@@ -40,12 +40,26 @@ export function useSidebar() {
 
 interface SidebarProviderProps {
   children: React.ReactNode;
+  collapsible?: "icon" | "full"; // Movido para o Provider
 }
 
-export function SidebarProvider({ children }: SidebarProviderProps) {
+export function SidebarProvider({ children, collapsible = false }: SidebarProviderProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isCollapsible, setIsCollapsible] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+
+  React.useEffect(() => {
+    if (collapsible === "icon") {
+      setIsCollapsible(true);
+      setIsCollapsed(true);
+    } else if (collapsible === "full") {
+      setIsCollapsible(true);
+      setIsCollapsed(false);
+    } else {
+      setIsCollapsible(false);
+      setIsCollapsed(false);
+    }
+  }, [collapsible, setIsCollapsible, setIsCollapsed]);
 
   const value = React.useMemo(
     () => ({
@@ -72,14 +86,14 @@ const sidebarVariants = cva(
       variant: {
         default: "bg-sidebar text-sidebar-foreground",
       },
-      collapsible: {
+      collapsed: { // Renomeado de 'collapsible' para 'collapsed'
         true: "w-16",
         false: "w-64",
       },
     },
     defaultVariants: {
       variant: "default",
-      collapsible: false,
+      collapsed: false,
     },
   }
 );
@@ -88,67 +102,23 @@ export interface SidebarProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof sidebarVariants> {
   asChild?: boolean;
-  collapsible?: "icon" | "full"; // "icon" for always collapsed, "full" for full width
+  isMobileView?: boolean; // Nova prop para indicar se está em visualização móvel
 }
 
 const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
   (
-    { className, variant, collapsible = false, asChild = false, ...props },
+    { className, variant, asChild = false, isMobileView = false, ...props }, // Removido 'collapsible'
     ref
   ) => {
     const Comp = asChild ? Slot : "div";
-    const {
-      isOpen,
-      setIsOpen,
-      isCollapsible,
-      setIsCollapsible,
-      isCollapsed,
-      setIsCollapsed,
-    } = useSidebar();
-    const isMobile = useIsMobile();
-
-    React.useEffect(() => {
-      if (collapsible === "icon") {
-        setIsCollapsible(true);
-        setIsCollapsed(true);
-      } else if (collapsible === "full") {
-        setIsCollapsible(true);
-        setIsCollapsed(false);
-      } else {
-        setIsCollapsible(false);
-        setIsCollapsed(false);
-      }
-    }, [collapsible, setIsCollapsible, setIsCollapsed]);
-
-    if (isMobile) {
-      return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogContent side="left" className="w-64 p-0">
-            <DialogHeader>
-              {/* Adicionado DialogTitle e DialogDescription para acessibilidade */}
-              <DialogTitle className="sr-only">Navegação do Curso</DialogTitle>
-              <DialogDescription className="sr-only">
-                Menu de navegação para o conteúdo do curso.
-              </DialogDescription>
-            </DialogHeader>
-            <Comp
-              ref={ref}
-              className={cn(
-                sidebarVariants({ variant, collapsible: false }), // Mobile sidebar is always full width
-                className
-              )}
-              {...props}
-            />
-          </DialogContent>
-        </Dialog>
-      );
-    }
+    const { isCollapsed } = useSidebar(); // Consome 'isCollapsed' do contexto
 
     return (
       <Comp
         ref={ref}
         className={cn(
-          sidebarVariants({ variant, collapsible: isCollapsible && isCollapsed }),
+          sidebarVariants({ variant, collapsed: isCollapsed && !isMobileView }), // 'collapsed' é aplicado se não for mobile
+          isMobileView ? "w-64" : "", // Força largura total para mobile
           className
         )}
         {...props}
@@ -205,7 +175,7 @@ const SidebarTrigger = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement>
 >(({ className, ...props }, ref) => {
-  const { setIsOpen } = useSidebar();
+  // Removido setIsOpen, pois DialogTrigger gerencia a abertura do Dialog
   return (
     <DialogTrigger asChild>
       <Button
@@ -213,7 +183,6 @@ const SidebarTrigger = React.forwardRef<
         variant="ghost"
         size="icon"
         className={cn("h-8 w-8", className)}
-        onClick={() => setIsOpen(true)}
         {...props}
       >
         <svg
