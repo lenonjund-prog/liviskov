@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
+import { createClient } from '@supabase/supabase-js';
 
-// ATENÇÃO: Em produção, substitua a autenticação simples pela sua
-// camada de auth (cookies / JWT / NextAuth / etc.). Aqui só há uma
-// checagem de placeholder.
+// Inicializa o cliente Supabase com a chave de serviço para operações de servidor
+// Certifique-se de que NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY
+// estejam definidos como variáveis de ambiente no seu ambiente de deploy (ex: Vercel).
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!supabaseUrl || !supabaseServiceRoleKey) {
+  console.error('Variáveis de ambiente do Supabase ausentes para o cliente server-side.');
+  // Em um aplicativo real, você pode querer lançar um erro ou lidar com isso de forma mais elegante.
+  // Por enquanto, continuaremos, mas o cliente será indefinido se não for configurado.
+}
+
+const supabaseAdmin = createClient(supabaseUrl!, supabaseServiceRoleKey!);
 
 export async function POST(req: NextRequest) {
   const { userId, name, email, cpf, pdfFilePath } = await req.json();
@@ -14,15 +23,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'userId, name, and pdfFilePath are required' }, { status: 400 });
   }
 
-  // CARREGUE O PDF BASE (ex: public/Livi Skov - Estações Espirituais.pdf)
-  // Ajuste o caminho para o local onde guarda os PDFs originais (S3, public, etc.)
-  const absolutePdfPath = path.join(process.cwd(), 'public', pdfFilePath);
-  
-  if (!fs.existsSync(absolutePdfPath)) {
-    return NextResponse.json({ error: `PDF file not found at ${pdfFilePath}` }, { status: 404 });
+  // Baixar PDF do Supabase Storage
+  const bucketName = 'course-materials'; // Nome do bucket onde os PDFs estão armazenados
+  const { data, error: downloadError } = await supabaseAdmin.storage
+    .from(bucketName)
+    .download(pdfFilePath);
+
+  if (downloadError) {
+    console.error('Erro ao baixar PDF do Supabase Storage:', downloadError);
+    return NextResponse.json({ error: `Falha ao baixar PDF: ${downloadError.message}` }, { status: 500 });
+  }
+  if (!data) {
+    return NextResponse.json({ error: 'Arquivo PDF não encontrado no armazenamento.' }, { status: 404 });
   }
 
-  const basePdfBytes = fs.readFileSync(absolutePdfPath);
+  const basePdfBytes = await data.arrayBuffer(); // Converte Blob para ArrayBuffer
 
   // CARACTERÍSTICAS DA WATERMARK (ajuste conforme quiser)
   const displayCpf = cpf ? `CPF: ***.***.${String(cpf).slice(-6)}` : undefined;
@@ -77,7 +92,7 @@ export async function POST(req: NextRequest) {
     }
 
     // adiciona metadados mínimos (útil para rastrear)
-    const filenameWithoutExtension = path.basename(pdfFilePath, path.extname(pdfFilePath));
+    const filenameWithoutExtension = pdfFilePath.split('/').pop()?.split('.')[0] || 'material';
     pdfDoc.setTitle(`Material - ${filenameWithoutExtension} - ${name}`);
     pdfDoc.setProducer('Livi Skov - Social DRM');
 
