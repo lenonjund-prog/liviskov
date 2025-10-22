@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
 
   if (downloadError) {
     console.error('Erro ao baixar PDF do Supabase Storage:', downloadError);
-    return NextResponse.json({ error: `Falha ao baixar PDF: ${downloadError.message}` }, { status: 500 });
+    // Retorna a mensagem de erro específica do Supabase para ajudar na depuração
+    return NextResponse.json({ error: `Falha ao baixar PDF do Storage: ${downloadError.message}` }, { status: 500 });
   }
   if (!data) {
     return NextResponse.json({ error: 'Arquivo PDF não encontrado no armazenamento.' }, { status: 404 });
@@ -109,6 +110,6 @@ export async function POST(req: NextRequest) {
 
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error during PDF processing' }, { status: 500 });
   }
 }
