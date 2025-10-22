@@ -2,39 +2,50 @@ import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { createClient } from '@supabase/supabase-js';
 
-// Inicializa o cliente Supabase com a chave de serviço para operações de servidor
-// Certifique-se de que NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY
-// estejam definidos como variáveis de ambiente no seu ambiente de deploy (ex: Vercel).
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-if (!supabaseUrl || !supabaseServiceRoleKey) {
-  console.error('Variáveis de ambiente do Supabase ausentes para o cliente server-side.');
-  // Em um aplicativo real, você pode querer lançar um erro ou lidar com isso de forma mais elegante.
-  // Por enquanto, continuaremos, mas o cliente será indefinido se não for configurado.
-}
-
-const supabaseAdmin = createClient(supabaseUrl!, supabaseServiceRoleKey!);
-
 export async function POST(req: NextRequest) {
   const { userId, name, email, cpf, pdfFilePath } = await req.json();
 
   if (!userId || !name || !pdfFilePath) {
+    console.error('[API ERROR] Missing required fields: userId, name, or pdfFilePath.');
     return NextResponse.json({ error: 'userId, name, and pdfFilePath are required' }, { status: 400 });
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !supabaseServiceRoleKey) {
+    console.error('[API ERROR] Supabase environment variables are missing. Check NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+    return NextResponse.json({ error: 'Supabase environment variables not configured on the server.' }, { status: 500 });
+  }
+
+  let supabaseAdmin;
+  try {
+    supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
+  } catch (e) {
+    console.error('[SUPABASE ERROR] Failed to create Supabase client:', e);
+    return NextResponse.json({ error: 'Failed to initialize Supabase client.' }, { status: 500 });
   }
 
   // Baixar PDF do Supabase Storage
   const bucketName = 'course-materials'; // Nome do bucket onde os PDFs estão armazenados
-  const { data, error: downloadError } = await supabaseAdmin.storage
-    .from(bucketName)
-    .download(pdfFilePath);
+  let data;
+  let downloadError;
+
+  try {
+    ({ data, error: downloadError } = await supabaseAdmin.storage
+      .from(bucketName)
+      .download(pdfFilePath));
+  } catch (e) {
+    console.error('[SUPABASE ERROR] Exception during Supabase Storage download:', e);
+    return NextResponse.json({ error: `An unexpected error occurred during PDF download from storage: ${e instanceof Error ? e.message : String(e)}` }, { status: 500 });
+  }
 
   if (downloadError) {
     console.error('Erro ao baixar PDF do Supabase Storage:', downloadError);
-    // Retorna a mensagem de erro específica do Supabase para ajudar na depuração
     return NextResponse.json({ error: `Falha ao baixar PDF do Storage: ${downloadError.message}` }, { status: 500 });
   }
   if (!data) {
+    console.error(`[SUPABASE ERROR] PDF file not found in bucket '${bucketName}' at path '${pdfFilePath}'.`);
     return NextResponse.json({ error: 'Arquivo PDF não encontrado no armazenamento.' }, { status: 404 });
   }
 
@@ -109,7 +120,7 @@ export async function POST(req: NextRequest) {
     return new NextResponse(Buffer.from(modifiedPdfBytes), { headers });
 
   } catch (err) {
-    console.error(err);
+    console.error('[PDF PROCESSING ERROR] Internal server error during PDF processing:', err);
     return NextResponse.json({ error: 'Internal server error during PDF processing' }, { status: 500 });
   }
 }
