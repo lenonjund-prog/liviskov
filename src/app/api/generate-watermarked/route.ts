@@ -41,8 +41,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (downloadError) {
-    console.error('Erro ao baixar PDF do Supabase Storage:', downloadError);
-    return NextResponse.json({ error: `Falha ao baixar PDF do Storage: ${downloadError.message}` }, { status: 500 });
+    // Melhorando o log para incluir mais detalhes do erro
+    console.error('Erro ao baixar PDF do Supabase Storage:', downloadError.message || JSON.stringify(downloadError));
+    return NextResponse.json({ error: `Falha ao baixar PDF do Storage: ${downloadError.message || 'Erro desconhecido'}` }, { status: 500 });
   }
   if (!data) {
     console.error(`[SUPABASE ERROR] PDF file not found in bucket '${bucketName}' at path '${pdfFilePath}'.`);
